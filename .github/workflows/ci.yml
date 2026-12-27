@@ -76,6 +76,7 @@ jobs:
             grep -q "STEP 1 open_app" /tmp/sky.log
             grep -q "STEP 2 scroll" /tmp/sky.log
             grep -q "STEP 3 media" /tmp/sky.log
+            grep -q "STEP 4 search" /tmp/sky.log
             grep -q "ANSWER" /tmp/sky.log
             grep -q "TTS_SPEAK" /tmp/sky.log
       - uses: actions/upload-artifact@v4

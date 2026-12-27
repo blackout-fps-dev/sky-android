@@ -4,6 +4,7 @@ ACTIONS = [
     {"action": "open_app", "name": "settings"},
     {"action": "scroll", "direction": "down"},
     {"action": "media", "command": "pause"},
+    {"action": "search", "query": "capital of Egypt"},
     {"action": "answer", "text": "تم، فتحت الإعدادات ونزلت لتحت"},
 ]
 class H(http.server.BaseHTTPRequestHandler):
