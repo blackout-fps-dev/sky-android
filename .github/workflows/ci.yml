@@ -1,0 +1,74 @@
+name: sky
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: build apk
+        run: |
+          chmod +x build.sh
+          export LD_LIBRARY_PATH="$ANDROID_HOME/build-tools/34.0.0/lib64:${LD_LIBRARY_PATH:-}"
+          ANDROID_SDK_ROOT=$ANDROID_HOME SKY_PLATFORM=$ANDROID_HOME/platforms/android-34/android.jar bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sky-apk
+          path: build/sky.apk
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: build apk
+        run: |
+          chmod +x build.sh
+          export LD_LIBRARY_PATH="$ANDROID_HOME/build-tools/34.0.0/lib64:${LD_LIBRARY_PATH:-}"
+          ANDROID_SDK_ROOT=$ANDROID_HOME SKY_PLATFORM=$ANDROID_HOME/platforms/android-34/android.jar bash build.sh
+      - name: mock llm server
+        run: |
+          nohup python3 ci/mock.py > /tmp/mock.log 2>&1 &
+          sleep 1
+          curl -s -X POST -d '{}' http://127.0.0.1:8080/chat/completions | head -c 200
+      - name: emulator test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb wait-for-device
+            adb install -r build/sky.apk
+            adb shell pm grant com.sosta.sky android.permission.RECORD_AUDIO || true
+            adb shell settings put secure enabled_accessibility_services com.sosta.sky/com.sosta.sky.SkyAccessibilityService
+            adb shell settings put secure accessibility_enabled 1
+            adb reverse tcp:8080 tcp:8080
+            sleep 3
+            adb shell am start -n com.sosta.sky/.MainActivity --es sky_provider openai --es sky_llm_url http://127.0.0.1:8080 --es sky_key test --es sky_cmd "open settings and scroll down"
+            sleep 30
+            adb logcat -d -s SKY:I > /tmp/sky.log || true
+            adb exec-out screencap -p > /tmp/screen.png || true
+            echo "===== SKY LOG ====="
+            cat /tmp/sky.log
+            grep -q "SERVICE_CONNECTED" /tmp/sky.log
+            grep -q "STEP 1 open_app" /tmp/sky.log
+            grep -q "STEP 2 scroll" /tmp/sky.log
+            grep -q "ANSWER" /tmp/sky.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sky-emulator-evidence
+          path: |
+            /tmp/sky.log
+            /tmp/screen.png
+            /tmp/mock.log

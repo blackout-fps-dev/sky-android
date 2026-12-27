@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">سكاي</string>
+    <string name="acc_desc">سكاي بيقرا اللي على الشاشة ويضغط ويكتب بدالك لما تطلب منه بالصوت أو بالكتابة.</string>
+</resources>
