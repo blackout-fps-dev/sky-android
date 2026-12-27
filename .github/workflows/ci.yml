@@ -14,6 +14,8 @@ jobs:
       - name: build apk
         run: |
           chmod +x build.sh
+          mkdir -p signing
+          keytool -genkeypair -keystore signing/sky.jks -alias sky -keyalg RSA -keysize 2048 -validity 10000 -storepass skyBuild2026 -keypass skyBuild2026 -dname "CN=Sky CI, O=Sosta, C=EG"
           export LD_LIBRARY_PATH="$ANDROID_HOME/build-tools/34.0.0/lib64:${LD_LIBRARY_PATH:-}"
           ANDROID_SDK_ROOT=$ANDROID_HOME SKY_PLATFORM=$ANDROID_HOME/platforms/android-34/android.jar bash build.sh
       - uses: actions/upload-artifact@v4
@@ -32,6 +34,8 @@ jobs:
       - name: build apk
         run: |
           chmod +x build.sh
+          mkdir -p signing
+          keytool -genkeypair -keystore signing/sky.jks -alias sky -keyalg RSA -keysize 2048 -validity 10000 -storepass skyBuild2026 -keypass skyBuild2026 -dname "CN=Sky CI, O=Sosta, C=EG"
           export LD_LIBRARY_PATH="$ANDROID_HOME/build-tools/34.0.0/lib64:${LD_LIBRARY_PATH:-}"
           ANDROID_SDK_ROOT=$ANDROID_HOME SKY_PLATFORM=$ANDROID_HOME/platforms/android-34/android.jar bash build.sh
       - name: mock llm server
