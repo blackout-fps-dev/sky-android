@@ -42,7 +42,7 @@ jobs:
         run: |
           nohup python3 ci/mock.py > /tmp/mock.log 2>&1 &
           sleep 1
-          curl -s -X POST -d '{}' http://127.0.0.1:8080/chat/completions | head -c 200
+          python3 -c "import socket;s=socket.create_connection(('127.0.0.1',8080),3);s.close();print('mock up')" 
       - name: kvm
         run: |
           if [ -e /dev/kvm ]; then ls -l /dev/kvm; else echo "no /dev/kvm on this runner"; fi
@@ -75,7 +75,9 @@ jobs:
             grep -q "SERVICE_CONNECTED" /tmp/sky.log
             grep -q "STEP 1 open_app" /tmp/sky.log
             grep -q "STEP 2 scroll" /tmp/sky.log
+            grep -q "STEP 3 media" /tmp/sky.log
             grep -q "ANSWER" /tmp/sky.log
+            grep -q "TTS_SPEAK" /tmp/sky.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
